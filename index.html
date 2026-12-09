@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HHGM Karar Takip</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="ust" hidden>
+  <div class="marka">HHGM Karar Takip</div>
+  <nav id="menu">
+    <button data-sayfa="davalar">Davalar</button>
+    <button data-sayfa="mevzuat">Mevzuat</button>
+    <button data-sayfa="gostergeler">Göstergeler</button>
+    <button data-sayfa="kullanicilar" data-rol="yonetici">Kullanıcılar</button>
+  </nav>
+  <div class="kullanici">
+    <span id="kullaniciAd"></span>
+    <span id="kullaniciRol" class="rozet"></span>
+    <button id="cikis" class="ikincil">Çıkış</button>
+  </div>
+</header>
+
+<main>
+
+  <section id="girisEkrani" class="giris">
+    <h1>HHGM Karar Takip</h1>
+    <p>Mevzuat hükümlerine karşı açılan davaların ve yargı kararlarının takibi</p>
+    <button id="googleGiris" class="birincil">Google hesabıyla giriş yap</button>
+    <p id="girisMesaj" class="hata"></p>
+  </section>
+
+  <section id="sayfa-davalar" class="sayfa" hidden>
+    <h2>Davalar</h2>
+    <p class="bilgi">Dava listesi ve giriş ekranı bir sonraki adımda eklenecek.</p>
+  </section>
+
+  <section id="sayfa-mevzuat" class="sayfa" hidden>
+    <h2>Mevzuat</h2>
+    <p class="bilgi">Mevzuat, hüküm ve sürüm tanımları bir sonraki adımda eklenecek.</p>
+  </section>
+
+  <section id="sayfa-gostergeler" class="sayfa" hidden>
+    <h2>Göstergeler</h2>
+    <p class="bilgi">Veri girişleri başladıktan sonra eklenecek.</p>
+  </section>
+
+  <section id="sayfa-kullanicilar" class="sayfa" hidden>
+    <h2>Kullanıcılar</h2>
+    <p class="bilgi">Sisteme yalnızca burada tanımlı ve aktif olan hesaplar girebilir. E-posta, kişinin Google hesabıyla birebir aynı olmalıdır.</p>
+
+    <form id="kullaniciForm" class="satir-form">
+      <input type="email" id="kEposta" placeholder="e-posta (Google hesabı)" required>
+      <input type="text" id="kAd" placeholder="Ad Soyad" required>
+      <select id="kRol">
+        <option value="goruntuleyen">Görüntüleyen</option>
+        <option value="giris">Giriş yetkili</option>
+        <option value="yonetici">Yönetici</option>
+      </select>
+      <button type="submit" class="birincil">Kaydet</button>
+      <button type="button" id="kTemizle" class="ikincil">Temizle</button>
+    </form>
+    <p id="kullaniciMesaj" class="hata"></p>
+
+    <div class="tablo-kap">
+      <table id="kullaniciTablo">
+        <thead>
+          <tr>
+            <th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th>Durum</th><th>Son giriş</th><th></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
