@@ -217,3 +217,59 @@ tbody tr:hover td { background: #fafbfc; }
   .alanlar, .liste-form { grid-template-columns: 1fr; }
   .modal-form { padding: 16px; }
 }
+
+/* ---------- Adım 3: davalar ---------- */
+.coklu { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; padding: 8px 10px; border: 1px solid var(--cizgi); border-radius: 6px; max-height: 220px; overflow-y: auto; font-size: 13px; }
+.coklu label { display: flex; gap: 6px; align-items: flex-start; line-height: 1.3; }
+.coklu input { width: auto; margin-top: 2px; }
+.alan-baslik { padding-top: 8px; border-top: 1px solid var(--cizgi); margin-top: 4px; }
+.alan-baslik small { display: block; color: var(--soluk); font-size: 12px; margin-top: 2px; }
+
+.filtreler { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.filtreler select, .filtreler input { width: auto; min-width: 150px; }
+
+.hedef-ekle { display: grid; grid-template-columns: 2fr 1.5fr 1.5fr auto; gap: 8px; align-items: end; padding: 12px; background: var(--zemin); border-radius: 8px; margin-bottom: 12px; }
+.hedef-ekle .alan > span { font-size: 12px; }
+
+.kararlar { display: flex; flex-direction: column; gap: 12px; }
+.karar { border: 1px solid var(--cizgi); border-left: 4px solid var(--ana); border-radius: 8px; padding: 12px 14px; }
+.karar.aleyhe { border-left-color: var(--hata); }
+.karar.lehe { border-left-color: var(--basari); }
+.karar.kismen { border-left-color: #b7791f; }
+.karar header { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.karar header .araclar { margin-left: auto; }
+.karar .satirlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 16px; font-size: 14px; }
+.karar .satirlar span { color: var(--soluk); font-size: 12px; display: block; }
+.karar .genis { grid-column: 1 / -1; }
+.karar ul { margin: 4px 0 0; padding-left: 18px; }
+.rozet.sari { background: #fdf0d5; color: #7a4b00; }
+.rozet.mavi { background: #dde9f7; color: #1f4e79; }
+.sure-uyari { font-weight: 600; }
+.sure-uyari.gecti { color: var(--hata); }
+.sure-uyari.yakin { color: #b7791f; }
+
+@media (max-width: 640px) {
+  .coklu { grid-template-columns: 1fr; }
+  .hedef-ekle { grid-template-columns: 1fr; }
+}
+
+/* ---------- Adım 3b: mevzuat seçici ve toplu madde ekleme ---------- */
+.hedef-panel { padding: 12px; background: var(--zemin); border-radius: 8px; margin-bottom: 12px; }
+.hedef-satir { display: grid; grid-template-columns: 2.2fr 1fr 2fr auto; gap: 8px; align-items: end; }
+.kucuk-yazi { font-size: 12px; margin-top: 6px; }
+.combo-kap { position: relative; }
+.combo-liste {
+  position: absolute; top: 100%; left: 0; right: 0; z-index: 20;
+  background: #fff; border: 1px solid var(--cizgi); border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12); max-height: 280px; overflow-y: auto; margin-top: 2px;
+}
+.combo-secenek { padding: 8px 10px; cursor: pointer; font-size: 13px; line-height: 1.3; border-bottom: 1px solid var(--cizgi); }
+.combo-secenek:last-child { border-bottom: 0; }
+.combo-secenek:hover { background: var(--zemin); }
+.combo-secenek.yeni { color: var(--ana); font-weight: 600; }
+.onizleme table { font-size: 13px; }
+.onizleme .metin-ozet { color: var(--soluk); max-width: 320px; }
+.onizleme select { width: auto; max-width: 260px; }
+@media (max-width: 640px) {
+  .hedef-satir { grid-template-columns: 1fr; }
+}

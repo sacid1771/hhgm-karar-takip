@@ -3,18 +3,19 @@ import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/
 import { db, state, $, $$, esc, yoneticiMi, guncellemeIzi, mesajGoster, gunlukYaz } from "./core.js";
 
 export const LISTE_TANIMLARI = [
-  { ad: "mevzuatTurleri", etiket: "Mevzuat türleri" },
+  { ad: "mevzuatTurleri", etiket: "Mevzuat türleri", ipucu: "Yalnızca ana metin türleri; değişiklik düzenlemeleri ayrı mevzuat değil, sürüm olarak girilir." },
   { ad: "hukumTurleri", etiket: "Hüküm türleri", ipucu: "Analizin temel ekseni; 8–12 maddeyle sınırlı tutun." },
   { ad: "gerekceTipleri", etiket: "YD / iptal gerekçe tipleri", ipucu: "Ana unsur – alt başlık biçiminde." },
   { ad: "sonuclar", etiket: "Karar sonuçları" },
   { ad: "asamaTurleri", etiket: "Dava aşamaları" },
   { ad: "merciler", etiket: "Karar mercileri" },
   { ad: "davaDurumlari", etiket: "Dava durumları" },
+  { ad: "davaciTurleri", etiket: "Davacı türleri" },
   { ad: "hukukcular", etiket: "Davayı takip eden hukukçular" }
 ];
 
 export const VARSAYILAN_LISTELER = {
-  mevzuatTurleri: ["Kanun", "Cumhurbaşkanlığı Kararnamesi", "Cumhurbaşkanı Kararı", "Yönetmelik", "Tebliğ", "Genelge", "Yönerge", "Diğer"],
+  mevzuatTurleri: ["Kanun", "Cumhurbaşkanlığı Kararnamesi", "Cumhurbaşkanı Kararı", "Yönetmelik", "Tebliğ", "Genelge", "Yönerge"],
   hukumTurleri: [
     "Tanım", "Yetki / görev", "Ruhsat-lisans-izin şartı", "Faaliyet kısıtlaması / yasak",
     "Yaptırım / idari para cezası", "Ücret-tarife-mali yükümlülük", "Personel hak ve yükümlülükleri",
@@ -35,18 +36,13 @@ export const VARSAYILAN_LISTELER = {
     "Danıştay İdari Dava Daireleri Kurulu", "İdare Mahkemesi", "Bölge İdare Mahkemesi", "Anayasa Mahkemesi"
   ],
   davaDurumlari: ["Derdest", "YD aşamasında", "Karara çıktı", "Temyizde", "Kesinleşti"],
+  davaciTurleri: ["Gerçek kişi", "Özel sağlık kuruluşu / şirket", "Meslek kuruluşu (oda, birlik)", "Sendika", "Dernek / vakıf", "Kamu kurumu", "Diğer"],
   hukukcular: []
 };
 
 export async function listeleriYukle() {
   const l = {};
   for (const k of Object.keys(VARSAYILAN_LISTELER)) l[k] = [...VARSAYILAN_LISTELER[k]];
-
-  // Eski iş takip uygulamasının mevzuat türleri listesi varsa onu kullan
-  try {
-    const g = await getDoc(doc(db, "ayarlar", "genel"));
-    if (g.exists() && Array.isArray(g.data().turler) && g.data().turler.length) l.mevzuatTurleri = [...g.data().turler];
-  } catch (_) { /* yoksa varsayılan kalır */ }
 
   try {
     const s = await getDoc(doc(db, "ayarlar", "kararTakip"));

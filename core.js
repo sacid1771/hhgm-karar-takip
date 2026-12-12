@@ -87,9 +87,13 @@ export function formAc({ baslik, alanlar, kaydetYazi = "Kaydet", dogrula }) {
       e.preventDefault();
       const fd = new FormData(form);
       const v = {};
-      for (const a of alanlar) v[a.ad] = (fd.get(a.ad) ?? "").toString().trim();
       for (const a of alanlar) {
-        if (a.zorunlu && !v[a.ad]) { $("#modalHata", dlg).textContent = `"${a.etiket}" alanı zorunludur.`; return; }
+        if (a.tip === "coklu") v[a.ad] = fd.getAll(a.ad).map((x) => x.toString());
+        else v[a.ad] = (fd.get(a.ad) ?? "").toString().trim();
+      }
+      for (const a of alanlar) {
+        const bos = a.tip === "coklu" ? v[a.ad].length === 0 : !v[a.ad];
+        if (a.zorunlu && bos) { $("#modalHata", dlg).textContent = `"${a.etiket}" alanı zorunludur.`; return; }
       }
       const hata = dogrula ? dogrula(v) : "";
       if (hata) { $("#modalHata", dlg).textContent = hata; return; }
@@ -111,6 +115,14 @@ function alanHtml(a) {
       return `<option value="${esc(v)}"${String(v) === String(a.deger ?? "") ? " selected" : ""}>${esc(l)}</option>`;
     }).join("");
     giris = `<select name="${a.ad}" id="${id}">${bos}${secenekler}</select>`;
+  } else if (a.tip === "coklu") {
+    const secili = new Set((a.deger || []).map(String));
+    giris = `<div class="coklu">${(a.secenekler || []).map((s) => {
+      const [v, l] = Array.isArray(s) ? s : [s, s];
+      return `<label><input type="checkbox" name="${a.ad}" value="${esc(v)}"${secili.has(String(v)) ? " checked" : ""}> ${esc(l)}</label>`;
+    }).join("")}</div>`;
+  } else if (a.tip === "baslik") {
+    return `<div class="alan genis alan-baslik"><strong>${esc(a.etiket)}</strong>${a.ipucu ? `<small>${esc(a.ipucu)}</small>` : ""}</div>`;
   } else if (a.tip === "textarea") {
     giris = `<textarea name="${a.ad}" id="${id}" rows="${a.satir || 5}">${esc(a.deger ?? "")}</textarea>`;
   } else {
@@ -141,3 +153,50 @@ export function onayla(metin) {
     dlg.showModal();
   });
 }
+
+// ---------- Dava / karar ortak yardımcıları ----------
+export const YAYIM_TURLERI = ["RG", "Bakan Oluru", "Diğer"];
+
+// Hedef: { tur: "hukum" | "tumu", mevzuatId, hukumId?, surumId? }
+export const hedefAnahtari = (h) => (h.tur === "tumu" ? `tumu|${h.mevzuatId}` : `${h.hukumId}|${h.surumId}`);
+
+export function sonucSinifi(s) {
+  const t = (s || "").toLocaleLowerCase("tr");
+  if (t.startsWith("lehe")) return "lehe";
+  if (t.startsWith("aleyhe")) return "aleyhe";
+  if (t.startsWith("kısmen") || t.startsWith("kismen")) return "kismen";
+  return "";
+}
+export function sonucRozet(s) {
+  if (!s) return `<span class="rozet gri">—</span>`;
+  const k = sonucSinifi(s);
+  const renk = k === "lehe" ? "yesil" : k === "aleyhe" ? "kirmizi" : k === "kismen" ? "sari" : "gri";
+  return `<span class="rozet ${renk}">${esc(s)}</span>`;
+}
+export const asamaRozet = (a) => `<span class="rozet mavi">${esc(a || "—")}</span>`;
+
+export function asamaKodu(a) {
+  const t = (a || "").toLocaleLowerCase("tr");
+  if (t.startsWith("yd itiraz")) return "yditiraz";
+  if (t.startsWith("yd")) return "yd";
+  if (t.startsWith("esas")) return "esas";
+  if (t.startsWith("üst") || t.startsWith("ust") || t.includes("temyiz")) return "ust";
+  if (t.startsWith("aym") || t.includes("anayasa")) return "aym";
+  return "";
+}
+
+export const kararSirala = (a, b) =>
+  (a.kararTarihi || "").localeCompare(b.kararTarihi || "") || ((a.olusturma?.seconds || 0) - (b.olusturma?.seconds || 0));
+
+// Her (dava, hedef) için en son kararın sonucu: { "davaId|hedefAnahtarı": { sonuc, asama, tarih } }
+export function sonDurumHesapla(kararlar) {
+  const sd = {};
+  for (const k of [...kararlar].sort(kararSirala)) {
+    for (const hs of k.hukumSonuclari || []) {
+      if (hs.sonuc) sd[`${k.davaId}|${hedefAnahtari(hs)}`] = { sonuc: hs.sonuc, asama: k.asamaTuru, tarih: k.kararTarihi };
+    }
+  }
+  return sd;
+}
+
+export const kesinlesmisMi = (dava) => (dava.durum || "").toLocaleLowerCase("tr").startsWith("kesin");
